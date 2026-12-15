@@ -74,7 +74,7 @@ Keep in mind to adapt the header file if SPEC is changed!
 4 rules are available:
 - "const" just adds a constant to the output
 - "fn" applies a function to the input, then maps the transformed data to output
-- "ref" copies a column to new output
+- "ref" copies an existing column to a new coulmn output
 - "src" just copies input to output
 
 We will loop over SPEC keys and apply what is defined in the values (rules).
@@ -84,8 +84,8 @@ SPEC = {
     "Station": {"fn": add_station_name},
     "Type": {"const": TYPE_NAME},
     "yyyy-mm-ddThh:mm": {"fn": date_to_iso},
-    "xlon": {"src": "Longitude [degrees_east]"},
-    "xlat": {"src": "Latitude [degrees_north]"},
+    "Longitude [degrees_east]": {"src": "Longitude [degrees_east]"},
+    "Latitude [degrees_north]": {"src": "Latitude [degrees_north]"},
     "time_ISO8601": {"ref": "yyyy-mm-ddThh:mm"},
     #use later in header https://vocab.nerc.ac.uk/collection/P01/current/TEMPP901/
     "Temperature Sea [~^o~#C]": {"src": "Temperature °C (Sea)"},
@@ -116,7 +116,7 @@ SPEC = {
 
 
 ###take the xlsx sheet and loop over the SPEC and apply rules -> association xlsx to odv
-def transform_one_file(df_in: pd.DataFrame, sheet_name: str) -> pd.DataFrame:
+def transform_one_sheet(df_in: pd.DataFrame, sheet_name: str) -> pd.DataFrame:
     out = pd.DataFrame(index=df_in.index)
 
     for out_col, rule in SPEC.items():
@@ -166,15 +166,15 @@ def write_odv_with_header(df_out, header_path: Path, outfile: Path) -> None:
 
 
 def main():
-    rows = []
+    frames = []
     for name in SHEET_NAMES:
         print(f"proceccing sheet: {name}")
         df_in = pd.read_excel(INPUT_XLSX, sheet_name=name) 
         df_in.columns = df_in.columns.str.strip() # remove space
-        rows.append(transform_one_file(df_in, sheet_name=name))
+        frames.append(transform_one_sheet(df_in, sheet_name=name))
         #print(df_in.head())
         
-    df_out = pd.concat(rows, ignore_index=True)
+    df_out = pd.concat(frames, ignore_index=True)
 
     #print(df_out.head())
 
