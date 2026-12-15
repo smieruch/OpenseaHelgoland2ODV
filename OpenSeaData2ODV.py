@@ -42,6 +42,7 @@ OUTFILE = Path("Helgoland_OpenSea.txt")
 def date_to_iso(df: pd.DataFrame, **_) -> pd.Series:
     ###empty Time values are read as NaN
     ###replace empty as ""
+    ###**_ allows more arguments, and ignores them if not needed
     if "Time" in df.columns:
         xtime = (
             df["Time"]
@@ -70,7 +71,7 @@ def add_station_name(df: pd.DataFrame, sheet_name: str, **_) -> str:
 """
 SPEC is the data model that can be easily extended.
 Keep in mind to adapt the header file if SPEC is changed!
-3 rules are available:
+4 rules are available:
 - "const" just adds a constant to the output
 - "fn" applies a function to the input, then maps the transformed data to output
 - "ref" copies a column to new output
